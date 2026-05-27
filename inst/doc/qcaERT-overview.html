@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Getting started with qcaERT</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Getting started with qcaERT</h1>
+
+
+
+<p>qcaERT adds robustness checks to a normal QCA workflow. It is meant
+for the moment after calibration, truth table construction, and
+minimization, when the main question becomes:</p>
+<blockquote>
+<p>How much does this solution depend on my thresholds, cutoffs, cases,
+sample, or grouping structure?</p>
+</blockquote>
+<p>This vignette gives a short path through the package. For a map from
+robustness questions to functions, see <code>?qcaERT_tests</code>.</p>
+<div id="start-from-a-qca-analysis" class="section level2">
+<h2>Start from a QCA analysis</h2>
+<p>The usual workflow still begins with <code>QCA</code>. In this
+example, the <code>LR</code> data are calibrated, minimized, and then
+passed to qcaERT.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(QCA)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">library</span>(qcaERT)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="fu">data</span>(LR)</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>conditions <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;DEV&quot;</span>, <span class="st">&quot;URB&quot;</span>, <span class="st">&quot;LIT&quot;</span>, <span class="st">&quot;IND&quot;</span>, <span class="st">&quot;STB&quot;</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>outcome <span class="ot">&lt;-</span> <span class="st">&quot;SURV&quot;</span></span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>dir_exp <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="st">&quot;1&quot;</span>, <span class="fu">length</span>(conditions))</span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a>thresholds <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a>  <span class="at">DEV =</span> <span class="fu">findTh</span>(LR<span class="sc">$</span>DEV, <span class="at">groups =</span> <span class="dv">7</span>),</span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a>  <span class="at">URB =</span> <span class="fu">findTh</span>(LR<span class="sc">$</span>URB, <span class="at">groups =</span> <span class="dv">4</span>),</span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a>  <span class="at">LIT =</span> <span class="fu">findTh</span>(LR<span class="sc">$</span>LIT, <span class="at">groups =</span> <span class="dv">4</span>),</span>
+<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a>  <span class="at">IND =</span> <span class="fu">findTh</span>(LR<span class="sc">$</span>IND, <span class="at">groups =</span> <span class="dv">4</span>),</span>
+<span id="cb1-15"><a href="#cb1-15" tabindex="-1"></a>  <span class="at">STB =</span> <span class="fu">findTh</span>(LR<span class="sc">$</span>STB, <span class="at">groups =</span> <span class="dv">4</span>),</span>
+<span id="cb1-16"><a href="#cb1-16" tabindex="-1"></a>  <span class="at">SURV =</span> <span class="fu">findTh</span>(LR<span class="sc">$</span>SURV, <span class="at">groups =</span> <span class="dv">4</span>)</span>
+<span id="cb1-17"><a href="#cb1-17" tabindex="-1"></a>)</span>
+<span id="cb1-18"><a href="#cb1-18" tabindex="-1"></a></span>
+<span id="cb1-19"><a href="#cb1-19" tabindex="-1"></a>dat <span class="ot">&lt;-</span> LR</span>
+<span id="cb1-20"><a href="#cb1-20" tabindex="-1"></a>dat<span class="sc">$</span>DEV <span class="ot">&lt;-</span> <span class="fu">calibrate</span>(LR<span class="sc">$</span>DEV, <span class="at">type =</span> <span class="st">&quot;fuzzy&quot;</span>, <span class="at">thresholds =</span> thresholds<span class="sc">$</span>DEV)</span>
+<span id="cb1-21"><a href="#cb1-21" tabindex="-1"></a>dat<span class="sc">$</span>URB <span class="ot">&lt;-</span> <span class="fu">calibrate</span>(LR<span class="sc">$</span>URB, <span class="at">type =</span> <span class="st">&quot;fuzzy&quot;</span>, <span class="at">thresholds =</span> thresholds<span class="sc">$</span>URB)</span>
+<span id="cb1-22"><a href="#cb1-22" tabindex="-1"></a>dat<span class="sc">$</span>LIT <span class="ot">&lt;-</span> <span class="fu">calibrate</span>(LR<span class="sc">$</span>LIT, <span class="at">type =</span> <span class="st">&quot;fuzzy&quot;</span>, <span class="at">thresholds =</span> thresholds<span class="sc">$</span>LIT)</span>
+<span id="cb1-23"><a href="#cb1-23" tabindex="-1"></a>dat<span class="sc">$</span>IND <span class="ot">&lt;-</span> <span class="fu">calibrate</span>(LR<span class="sc">$</span>IND, <span class="at">type =</span> <span class="st">&quot;fuzzy&quot;</span>, <span class="at">thresholds =</span> thresholds<span class="sc">$</span>IND)</span>
+<span id="cb1-24"><a href="#cb1-24" tabindex="-1"></a>dat<span class="sc">$</span>STB <span class="ot">&lt;-</span> <span class="fu">calibrate</span>(LR<span class="sc">$</span>STB, <span class="at">type =</span> <span class="st">&quot;fuzzy&quot;</span>, <span class="at">thresholds =</span> thresholds<span class="sc">$</span>STB)</span>
+<span id="cb1-25"><a href="#cb1-25" tabindex="-1"></a>dat<span class="sc">$</span>SURV <span class="ot">&lt;-</span> <span class="fu">calibrate</span>(LR<span class="sc">$</span>SURV, <span class="at">type =</span> <span class="st">&quot;fuzzy&quot;</span>, <span class="at">thresholds =</span> thresholds<span class="sc">$</span>SURV)</span>
+<span id="cb1-26"><a href="#cb1-26" tabindex="-1"></a></span>
+<span id="cb1-27"><a href="#cb1-27" tabindex="-1"></a>tt <span class="ot">&lt;-</span> <span class="fu">truthTable</span>(</span>
+<span id="cb1-28"><a href="#cb1-28" tabindex="-1"></a>  <span class="at">data =</span> dat,</span>
+<span id="cb1-29"><a href="#cb1-29" tabindex="-1"></a>  <span class="at">outcome =</span> outcome,</span>
+<span id="cb1-30"><a href="#cb1-30" tabindex="-1"></a>  <span class="at">conditions =</span> conditions,</span>
+<span id="cb1-31"><a href="#cb1-31" tabindex="-1"></a>  <span class="at">incl.cut =</span> <span class="fl">0.8</span>,</span>
+<span id="cb1-32"><a href="#cb1-32" tabindex="-1"></a>  <span class="at">n.cut =</span> <span class="dv">1</span></span>
+<span id="cb1-33"><a href="#cb1-33" tabindex="-1"></a>)</span>
+<span id="cb1-34"><a href="#cb1-34" tabindex="-1"></a></span>
+<span id="cb1-35"><a href="#cb1-35" tabindex="-1"></a>sol <span class="ot">&lt;-</span> <span class="fu">minimize</span>(tt, <span class="at">include =</span> <span class="st">&quot;?&quot;</span>, <span class="at">dir.exp =</span> dir_exp)</span>
+<span id="cb1-36"><a href="#cb1-36" tabindex="-1"></a><span class="fu">sol.df</span>(<span class="at">intermediate =</span> sol, <span class="at">solution =</span> <span class="st">&quot;intermediate&quot;</span>)</span></code></pre></div>
+<p><code>sol.df()</code> is not a robustness test. It is a compact table
+builder for QCA minimization output.</p>
+</div>
+<div id="choose-a-robustness-test" class="section level2">
+<h2>Choose a robustness test</h2>
+<p>Each qcaERT function answers a different robustness question.</p>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Question</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Do calibration thresholds matter?</td>
+<td><code>calib.test()</code></td>
+</tr>
+<tr class="even">
+<td>Does the inclusion cutoff matter?</td>
+<td><code>incl.test()</code></td>
+</tr>
+<tr class="odd">
+<td>Does the frequency cutoff matter?</td>
+<td><code>ncut.test()</code></td>
+</tr>
+<tr class="even">
+<td>Do individual cases drive the solution?</td>
+<td><code>loo.test()</code></td>
+</tr>
+<tr class="odd">
+<td>Is the solution stable across subsamples?</td>
+<td><code>subsample.test()</code></td>
+</tr>
+<tr class="even">
+<td>What if several analysis choices vary together?</td>
+<td><code>altset.test()</code></td>
+</tr>
+<tr class="odd">
+<td>Do theoretically motivated condition sets lead to different
+solutions?</td>
+<td><code>theory.test()</code></td>
+</tr>
+<tr class="even">
+<td>Do results differ across groups or clusters?</td>
+<td><code>cluster.test()</code></td>
+</tr>
+<tr class="odd">
+<td>How do I turn QCA solutions into a table?</td>
+<td><code>sol.df()</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="test-inclusion-and-frequency-cutoffs" class="section level2">
+<h2>Test inclusion and frequency cutoffs</h2>
+<p><code>incl.test()</code> and <code>ncut.test()</code> are the
+simplest robustness tests. They move one truth table cutoff below and
+above the baseline value.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>incl_out <span class="ot">&lt;-</span> <span class="fu">incl.test</span>(</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>  <span class="at">data =</span> dat,</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>  <span class="at">outcome =</span> outcome,</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>  <span class="at">conditions =</span> conditions,</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>  <span class="at">incl.cut =</span> <span class="fl">0.8</span>,</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>  <span class="at">n.cut =</span> <span class="dv">1</span>,</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>  <span class="at">step =</span> <span class="fl">0.02</span>,</span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>  <span class="at">max_steps =</span> <span class="dv">5</span>,</span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a>  <span class="at">solution =</span> <span class="st">&quot;all&quot;</span>,</span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a>  <span class="at">dir.exp =</span> dir_exp,</span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a>  <span class="at">progress =</span> <span class="cn">TRUE</span></span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a>)</span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a></span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a>incl_out</span>
+<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a><span class="fu">as.data.frame</span>(incl_out)</span>
+<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a>incl_out<span class="sc">$</span>diagnostics</span>
+<span id="cb2-17"><a href="#cb2-17" tabindex="-1"></a></span>
+<span id="cb2-18"><a href="#cb2-18" tabindex="-1"></a>ncut_out <span class="ot">&lt;-</span> <span class="fu">ncut.test</span>(</span>
+<span id="cb2-19"><a href="#cb2-19" tabindex="-1"></a>  <span class="at">data =</span> dat,</span>
+<span id="cb2-20"><a href="#cb2-20" tabindex="-1"></a>  <span class="at">outcome =</span> outcome,</span>
+<span id="cb2-21"><a href="#cb2-21" tabindex="-1"></a>  <span class="at">conditions =</span> conditions,</span>
+<span id="cb2-22"><a href="#cb2-22" tabindex="-1"></a>  <span class="at">n.cut =</span> <span class="dv">1</span>,</span>
+<span id="cb2-23"><a href="#cb2-23" tabindex="-1"></a>  <span class="at">incl.cut =</span> <span class="fl">0.8</span>,</span>
+<span id="cb2-24"><a href="#cb2-24" tabindex="-1"></a>  <span class="at">step =</span> <span class="dv">1</span>,</span>
+<span id="cb2-25"><a href="#cb2-25" tabindex="-1"></a>  <span class="at">max_steps =</span> <span class="dv">3</span>,</span>
+<span id="cb2-26"><a href="#cb2-26" tabindex="-1"></a>  <span class="at">solution =</span> <span class="st">&quot;all&quot;</span>,</span>
+<span id="cb2-27"><a href="#cb2-27" tabindex="-1"></a>  <span class="at">dir.exp =</span> dir_exp,</span>
+<span id="cb2-28"><a href="#cb2-28" tabindex="-1"></a>  <span class="at">progress =</span> <span class="cn">TRUE</span></span>
+<span id="cb2-29"><a href="#cb2-29" tabindex="-1"></a>)</span>
+<span id="cb2-30"><a href="#cb2-30" tabindex="-1"></a></span>
+<span id="cb2-31"><a href="#cb2-31" tabindex="-1"></a>ncut_out</span>
+<span id="cb2-32"><a href="#cb2-32" tabindex="-1"></a><span class="fu">as.data.frame</span>(ncut_out)</span></code></pre></div>
+<p>The printed object is the quick view. <code>as.data.frame()</code>
+returns the clean table. <code>diagnostics</code> contains the more
+detailed internal table.</p>
+</div>
+<div id="test-calibration-thresholds" class="section level2">
+<h2>Test calibration thresholds</h2>
+<p><code>calib.test()</code> perturbs one calibration anchor at a time.
+Use <code>calib_spec</code> as the calibration specification: it records
+the raw column, calibration type, method, and thresholds in one place. A
+good default is to let qcaERT compute the perturbation size from the
+threshold spacing instead of choosing a raw number by hand.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>calib_spec <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>  <span class="at">DEV =</span> <span class="fu">list</span>(<span class="at">raw =</span> <span class="st">&quot;DEV&quot;</span>, <span class="at">type =</span> <span class="st">&quot;fuzzy&quot;</span>, <span class="at">thresholds =</span> thresholds<span class="sc">$</span>DEV),</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>  <span class="at">URB =</span> <span class="fu">list</span>(<span class="at">raw =</span> <span class="st">&quot;URB&quot;</span>, <span class="at">type =</span> <span class="st">&quot;fuzzy&quot;</span>, <span class="at">thresholds =</span> thresholds<span class="sc">$</span>URB),</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>  <span class="at">LIT =</span> <span class="fu">list</span>(<span class="at">raw =</span> <span class="st">&quot;LIT&quot;</span>, <span class="at">type =</span> <span class="st">&quot;fuzzy&quot;</span>, <span class="at">thresholds =</span> thresholds<span class="sc">$</span>LIT),</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>  <span class="at">IND =</span> <span class="fu">list</span>(<span class="at">raw =</span> <span class="st">&quot;IND&quot;</span>, <span class="at">type =</span> <span class="st">&quot;fuzzy&quot;</span>, <span class="at">thresholds =</span> thresholds<span class="sc">$</span>IND),</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>  <span class="at">STB =</span> <span class="fu">list</span>(<span class="at">raw =</span> <span class="st">&quot;STB&quot;</span>, <span class="at">type =</span> <span class="st">&quot;fuzzy&quot;</span>, <span class="at">thresholds =</span> thresholds<span class="sc">$</span>STB)</span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a>)</span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a></span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a>calib_spec_outcome <span class="ot">&lt;-</span> calib_spec</span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a>calib_spec_outcome<span class="sc">$</span>SURV <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a>  <span class="at">raw =</span> <span class="st">&quot;SURV&quot;</span>,</span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a>  <span class="at">type =</span> <span class="st">&quot;fuzzy&quot;</span>,</span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a>  <span class="at">thresholds =</span> thresholds<span class="sc">$</span>SURV</span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a>)</span>
+<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a></span>
+<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a>calib_out <span class="ot">&lt;-</span> <span class="fu">calib.test</span>(</span>
+<span id="cb3-17"><a href="#cb3-17" tabindex="-1"></a>  <span class="at">raw.data =</span> LR,</span>
+<span id="cb3-18"><a href="#cb3-18" tabindex="-1"></a>  <span class="at">calib.data =</span> dat,</span>
+<span id="cb3-19"><a href="#cb3-19" tabindex="-1"></a>  <span class="at">outcome =</span> outcome,</span>
+<span id="cb3-20"><a href="#cb3-20" tabindex="-1"></a>  <span class="at">conditions =</span> conditions,</span>
+<span id="cb3-21"><a href="#cb3-21" tabindex="-1"></a>  <span class="at">calib_spec =</span> calib_spec,</span>
+<span id="cb3-22"><a href="#cb3-22" tabindex="-1"></a>  <span class="at">test.conditions =</span> <span class="fu">c</span>(<span class="st">&quot;DEV&quot;</span>, <span class="st">&quot;URB&quot;</span>),</span>
+<span id="cb3-23"><a href="#cb3-23" tabindex="-1"></a>  <span class="at">unit_step =</span> <span class="cn">NULL</span>,</span>
+<span id="cb3-24"><a href="#cb3-24" tabindex="-1"></a>  <span class="at">unit_step_divisor =</span> <span class="dv">10</span>,</span>
+<span id="cb3-25"><a href="#cb3-25" tabindex="-1"></a>  <span class="at">max_steps =</span> <span class="dv">5</span>,</span>
+<span id="cb3-26"><a href="#cb3-26" tabindex="-1"></a>  <span class="at">incl.cut =</span> <span class="fl">0.8</span>,</span>
+<span id="cb3-27"><a href="#cb3-27" tabindex="-1"></a>  <span class="at">n.cut =</span> <span class="dv">1</span>,</span>
+<span id="cb3-28"><a href="#cb3-28" tabindex="-1"></a>  <span class="at">solution =</span> <span class="st">&quot;all&quot;</span>,</span>
+<span id="cb3-29"><a href="#cb3-29" tabindex="-1"></a>  <span class="at">dir.exp =</span> dir_exp,</span>
+<span id="cb3-30"><a href="#cb3-30" tabindex="-1"></a>  <span class="at">progress =</span> <span class="cn">TRUE</span></span>
+<span id="cb3-31"><a href="#cb3-31" tabindex="-1"></a>)</span>
+<span id="cb3-32"><a href="#cb3-32" tabindex="-1"></a></span>
+<span id="cb3-33"><a href="#cb3-33" tabindex="-1"></a>calib_out</span>
+<span id="cb3-34"><a href="#cb3-34" tabindex="-1"></a><span class="fu">as.data.frame</span>(calib_out)</span>
+<span id="cb3-35"><a href="#cb3-35" tabindex="-1"></a>calib_out<span class="sc">$</span>bounds</span></code></pre></div>
+<p><code>conditions</code> names the full condition set used in the QCA
+model. <code>test.conditions</code> names the subset whose calibration
+thresholds should be perturbed. If <code>test.conditions</code> is not
+supplied, qcaERT tests every condition in <code>conditions</code>.</p>
+<p>Outcome calibration is requested explicitly. The outcome is not added
+to <code>conditions</code>; instead, use
+<code>test.outcome = TRUE</code> and include the outcome in
+<code>calib_spec</code>.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>calib_outcome <span class="ot">&lt;-</span> <span class="fu">calib.test</span>(</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>  <span class="at">raw.data =</span> LR,</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>  <span class="at">calib.data =</span> dat,</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>  <span class="at">outcome =</span> outcome,</span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>  <span class="at">conditions =</span> conditions,</span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a>  <span class="at">calib_spec =</span> calib_spec_outcome,</span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>  <span class="at">test.conditions =</span> <span class="cn">NULL</span>,</span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a>  <span class="at">test.outcome =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a>  <span class="at">unit_step =</span> <span class="cn">NULL</span>,</span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a>  <span class="at">unit_step_divisor =</span> <span class="dv">10</span>,</span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a>  <span class="at">max_steps =</span> <span class="dv">5</span>,</span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a>  <span class="at">incl.cut =</span> <span class="fl">0.8</span>,</span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a>  <span class="at">n.cut =</span> <span class="dv">1</span>,</span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a>  <span class="at">solution =</span> <span class="st">&quot;all&quot;</span>,</span>
+<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a>  <span class="at">dir.exp =</span> dir_exp,</span>
+<span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a>  <span class="at">progress =</span> <span class="cn">TRUE</span></span>
+<span id="cb4-17"><a href="#cb4-17" tabindex="-1"></a>)</span></code></pre></div>
+</div>
+<div id="test-cases-and-samples" class="section level2">
+<h2>Test cases and samples</h2>
+<p><code>loo.test()</code> removes cases one at a time.
+<code>subsample.test()</code> runs repeated subsamples.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>loo_out <span class="ot">&lt;-</span> <span class="fu">loo.test</span>(</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>  <span class="at">data =</span> dat,</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>  <span class="at">outcome =</span> outcome,</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>  <span class="at">conditions =</span> conditions,</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>  <span class="at">cases =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>,</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>  <span class="at">incl.cut =</span> <span class="fl">0.8</span>,</span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>  <span class="at">n.cut =</span> <span class="dv">1</span>,</span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a>  <span class="at">solution =</span> <span class="st">&quot;all&quot;</span>,</span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a>  <span class="at">dir.exp =</span> dir_exp,</span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a>  <span class="at">progress =</span> <span class="cn">TRUE</span></span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a>)</span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a></span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a>loo_out</span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a><span class="fu">as.data.frame</span>(loo_out)</span>
+<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a></span>
+<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a>subsample_out <span class="ot">&lt;-</span> <span class="fu">subsample.test</span>(</span>
+<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a>  <span class="at">data =</span> dat,</span>
+<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a>  <span class="at">outcome =</span> outcome,</span>
+<span id="cb5-19"><a href="#cb5-19" tabindex="-1"></a>  <span class="at">conditions =</span> conditions,</span>
+<span id="cb5-20"><a href="#cb5-20" tabindex="-1"></a>  <span class="at">sample_prop =</span> <span class="fl">0.8</span>,</span>
+<span id="cb5-21"><a href="#cb5-21" tabindex="-1"></a>  <span class="at">reps =</span> <span class="dv">25</span>,</span>
+<span id="cb5-22"><a href="#cb5-22" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">123</span>,</span>
+<span id="cb5-23"><a href="#cb5-23" tabindex="-1"></a>  <span class="at">incl.cut =</span> <span class="fl">0.8</span>,</span>
+<span id="cb5-24"><a href="#cb5-24" tabindex="-1"></a>  <span class="at">n.cut =</span> <span class="dv">1</span>,</span>
+<span id="cb5-25"><a href="#cb5-25" tabindex="-1"></a>  <span class="at">solution =</span> <span class="st">&quot;all&quot;</span>,</span>
+<span id="cb5-26"><a href="#cb5-26" tabindex="-1"></a>  <span class="at">dir.exp =</span> dir_exp,</span>
+<span id="cb5-27"><a href="#cb5-27" tabindex="-1"></a>  <span class="at">progress =</span> <span class="cn">TRUE</span></span>
+<span id="cb5-28"><a href="#cb5-28" tabindex="-1"></a>)</span>
+<span id="cb5-29"><a href="#cb5-29" tabindex="-1"></a></span>
+<span id="cb5-30"><a href="#cb5-30" tabindex="-1"></a>subsample_out</span>
+<span id="cb5-31"><a href="#cb5-31" tabindex="-1"></a>subsample_out<span class="sc">$</span>summary</span></code></pre></div>
+</div>
+<div id="test-alternative-analysis-sets" class="section level2">
+<h2>Test alternative analysis sets</h2>
+<p><code>altset.test()</code> samples alternative analysis settings. It
+can vary calibration thresholds, <code>incl.cut</code>, and
+<code>n.cut</code> in the same run.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>altset_out <span class="ot">&lt;-</span> <span class="fu">altset.test</span>(</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>  <span class="at">raw.data =</span> LR,</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>  <span class="at">calib.data =</span> dat,</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>  <span class="at">outcome =</span> outcome,</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>  <span class="at">conditions =</span> conditions,</span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>  <span class="at">calib_spec =</span> calib_spec,</span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a>  <span class="at">test.conditions =</span> <span class="fu">c</span>(<span class="st">&quot;DEV&quot;</span>, <span class="st">&quot;URB&quot;</span>),</span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a>  <span class="at">unit_step =</span> <span class="cn">NULL</span>,</span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a>  <span class="at">unit_step_divisor =</span> <span class="dv">10</span>,</span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a>  <span class="at">calib_max_steps =</span> <span class="dv">5</span>,</span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a>  <span class="at">incl.cut =</span> <span class="fl">0.8</span>,</span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a>  <span class="at">incl_step =</span> <span class="fl">0.02</span>,</span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a>  <span class="at">incl_max_steps =</span> <span class="dv">5</span>,</span>
+<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a>  <span class="at">n.cut =</span> <span class="dv">1</span>,</span>
+<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a>  <span class="at">ncut_step =</span> <span class="dv">1</span>,</span>
+<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a>  <span class="at">ncut_max_steps =</span> <span class="dv">2</span>,</span>
+<span id="cb6-17"><a href="#cb6-17" tabindex="-1"></a>  <span class="at">n_draws =</span> <span class="dv">50</span>,</span>
+<span id="cb6-18"><a href="#cb6-18" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">123</span>,</span>
+<span id="cb6-19"><a href="#cb6-19" tabindex="-1"></a>  <span class="at">solution =</span> <span class="st">&quot;all&quot;</span>,</span>
+<span id="cb6-20"><a href="#cb6-20" tabindex="-1"></a>  <span class="at">dir.exp =</span> dir_exp,</span>
+<span id="cb6-21"><a href="#cb6-21" tabindex="-1"></a>  <span class="at">progress =</span> <span class="cn">TRUE</span></span>
+<span id="cb6-22"><a href="#cb6-22" tabindex="-1"></a>)</span>
+<span id="cb6-23"><a href="#cb6-23" tabindex="-1"></a></span>
+<span id="cb6-24"><a href="#cb6-24" tabindex="-1"></a>altset_out</span>
+<span id="cb6-25"><a href="#cb6-25" tabindex="-1"></a><span class="fu">as.data.frame</span>(altset_out)</span>
+<span id="cb6-26"><a href="#cb6-26" tabindex="-1"></a>altset_out<span class="sc">$</span>summary</span></code></pre></div>
+<p>Use <code>calib.test()</code> when you want directional threshold
+bounds. Use <code>altset.test()</code> when you want sampled compound
+perturbations.</p>
+</div>
+<div id="compare-theory-specifications" class="section level2">
+<h2>Compare theory specifications</h2>
+<p><code>theory.test()</code> compares several theoretically motivated
+condition sets under the same outcome, truth-table cutoffs, solution
+setting, exclusion handling, and the same settings for
+<code>which_M</code> and <code>i_mode</code>. Each theory gets its own
+truth table; exclusions are recomputed separately when
+<code>exclude_mode = &quot;recompute&quot;</code>.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>theories <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>  <span class="at">development =</span> <span class="fu">c</span>(<span class="st">&quot;DEV&quot;</span>, <span class="st">&quot;URB&quot;</span>, <span class="st">&quot;LIT&quot;</span>),</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>  <span class="at">industrial =</span> <span class="fu">c</span>(<span class="st">&quot;DEV&quot;</span>, <span class="st">&quot;URB&quot;</span>, <span class="st">&quot;IND&quot;</span>),</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>  <span class="at">broad =</span> <span class="fu">c</span>(<span class="st">&quot;DEV&quot;</span>, <span class="st">&quot;URB&quot;</span>, <span class="st">&quot;LIT&quot;</span>, <span class="st">&quot;IND&quot;</span>, <span class="st">&quot;STB&quot;</span>)</span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>)</span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a></span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a>dir_exp_theories <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a>  <span class="at">development =</span> <span class="fu">c</span>(<span class="st">&quot;1&quot;</span>, <span class="st">&quot;1&quot;</span>, <span class="st">&quot;1&quot;</span>),</span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a>  <span class="at">industrial =</span> <span class="fu">c</span>(<span class="st">&quot;1&quot;</span>, <span class="st">&quot;1&quot;</span>, <span class="st">&quot;1&quot;</span>),</span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a>  <span class="at">broad =</span> <span class="fu">c</span>(<span class="st">&quot;1&quot;</span>, <span class="st">&quot;1&quot;</span>, <span class="st">&quot;1&quot;</span>, <span class="st">&quot;1&quot;</span>, <span class="st">&quot;1&quot;</span>)</span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a>)</span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a></span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a>theory_out <span class="ot">&lt;-</span> <span class="fu">theory.test</span>(</span>
+<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a>  <span class="at">data =</span> dat,</span>
+<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a>  <span class="at">outcome =</span> outcome,</span>
+<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a>  <span class="at">theories =</span> theories,</span>
+<span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a>  <span class="at">incl.cut =</span> <span class="fl">0.8</span>,</span>
+<span id="cb7-18"><a href="#cb7-18" tabindex="-1"></a>  <span class="at">n.cut =</span> <span class="dv">1</span>,</span>
+<span id="cb7-19"><a href="#cb7-19" tabindex="-1"></a>  <span class="at">solution =</span> <span class="st">&quot;all&quot;</span>,</span>
+<span id="cb7-20"><a href="#cb7-20" tabindex="-1"></a>  <span class="at">dir.exp =</span> dir_exp_theories,</span>
+<span id="cb7-21"><a href="#cb7-21" tabindex="-1"></a>  <span class="at">progress =</span> <span class="cn">TRUE</span></span>
+<span id="cb7-22"><a href="#cb7-22" tabindex="-1"></a>)</span>
+<span id="cb7-23"><a href="#cb7-23" tabindex="-1"></a></span>
+<span id="cb7-24"><a href="#cb7-24" tabindex="-1"></a>theory_out</span>
+<span id="cb7-25"><a href="#cb7-25" tabindex="-1"></a><span class="fu">as.data.frame</span>(theory_out)</span>
+<span id="cb7-26"><a href="#cb7-26" tabindex="-1"></a>theory_out<span class="sc">$</span>results<span class="sc">$</span>solutions</span>
+<span id="cb7-27"><a href="#cb7-27" tabindex="-1"></a>theory_out<span class="sc">$</span>results<span class="sc">$</span>pairwise</span></code></pre></div>
+<p>The model table compares fit and truth-table diagnostics by theory
+and solution_type. The solutions table extracts the selected terms. The
+pairwise table compares selected solution memberships across
+theories.</p>
+</div>
+<div id="test-clusters" class="section level2">
+<h2>Test clusters</h2>
+<p><code>cluster.test()</code> starts from an existing truth table and
+compares selected configurations across groups.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>cluster_data <span class="ot">&lt;-</span> dat</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>cluster_data<span class="sc">$</span>region <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(<span class="fu">seq_len</span>(<span class="fu">nrow</span>(cluster_data)) <span class="sc">%%</span> <span class="dv">2</span> <span class="sc">==</span> <span class="dv">0</span>, <span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>)</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>cluster_data<span class="sc">$</span>unit <span class="ot">&lt;-</span> <span class="fu">rownames</span>(cluster_data)</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>cluster_out <span class="ot">&lt;-</span> <span class="fu">cluster.test</span>(</span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>  <span class="at">data =</span> cluster_data,</span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a>  <span class="at">tt =</span> tt,</span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a>  <span class="at">cluster_id =</span> <span class="st">&quot;region&quot;</span>,</span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a>  <span class="at">unit_id =</span> <span class="st">&quot;unit&quot;</span>,</span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a>  <span class="at">solution =</span> <span class="st">&quot;all&quot;</span>,</span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a>  <span class="at">dir.exp =</span> dir_exp,</span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a>  <span class="at">progress =</span> <span class="cn">TRUE</span></span>
+<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a>)</span>
+<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a></span>
+<span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a>cluster_out</span>
+<span id="cb8-16"><a href="#cb8-16" tabindex="-1"></a><span class="fu">as.data.frame</span>(cluster_out)</span>
+<span id="cb8-17"><a href="#cb8-17" tabindex="-1"></a>cluster_out<span class="sc">$</span>results<span class="sc">$</span>clusters</span>
+<span id="cb8-18"><a href="#cb8-18" tabindex="-1"></a>cluster_out<span class="sc">$</span>results<span class="sc">$</span>units</span></code></pre></div>
+<p><code>cluster.test()</code> is one of the structured-result
+exceptions in the package: <code>results</code> is a list with
+<code>overview</code>, <code>clusters</code>, and <code>units</code>.
+The other structured-result exception is <code>theory.test()</code>,
+whose <code>results</code> component contains <code>models</code>,
+<code>solutions</code>, and <code>pairwise</code>.</p>
+</div>
+<div id="plot-selected-results" class="section level2">
+<h2>Plot selected results</h2>
+<p>Plotting is optional and requires <code>ggplot2</code>.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="fu">plot</span>(incl_out, <span class="at">solution_type =</span> <span class="st">&quot;conservative&quot;</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="fu">plot</span>(calib_out, <span class="at">solution_type =</span> <span class="st">&quot;conservative&quot;</span>)</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="fu">plot</span>(calib_out, <span class="at">solution_type =</span> <span class="st">&quot;conservative&quot;</span>, <span class="at">type =</span> <span class="st">&quot;heatmap&quot;</span>)</span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="fu">plot</span>(calib_out, <span class="at">solution_type =</span> <span class="st">&quot;conservative&quot;</span>, <span class="at">type =</span> <span class="st">&quot;trace&quot;</span>, <span class="at">set =</span> <span class="st">&quot;DEV&quot;</span>, <span class="at">anchor =</span> <span class="st">&quot;E1&quot;</span>, <span class="at">direction =</span> <span class="st">&quot;lower&quot;</span>)</span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a><span class="fu">plot</span>(theory_out, <span class="at">solution_type =</span> <span class="st">&quot;conservative&quot;</span>)</span></code></pre></div>
+<p>For plotting details, see <code>?qcaERT_plots</code>.</p>
+</div>
+<div id="next" class="section level2">
+<h2>Next</h2>
+<p>Read:</p>
+<ul>
+<li><code>vignette(&quot;qcaERT-result-objects&quot;, package = &quot;qcaERT&quot;)</code>
+for the common returned-object structure.</li>
+<li><code>vignette(&quot;qcaERT-calibration&quot;, package = &quot;qcaERT&quot;)</code> for
+calibration specifications, scale-aware threshold moves, and alternative
+sets.</li>
+<li><code>?qcaERT_conventions</code> for the package-wide argument and
+output conventions.</li>
+</ul>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
