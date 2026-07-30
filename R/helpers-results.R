@@ -37,33 +37,70 @@
 
 .qcaert_progress_messages <- function() {
   c(
-    "This might take a while... maybe go grab a coffee?",
-    "This might take a while... perfect moment to stretch.",
-    "This might take a while... please resist the urge to stare directly at the progress bar.",
-    "This might take a while... the Boolean gods are being consulted.",
-    "This might take a while... multi-value support is currently a counterfactual.",
-    "This might take a while... the minimization elves are hard at work.",
-    "This might take a while... the truth is out there... in a table, apparently.",
-    "This might take a while... maybe hydrate before the next robustness check.",
+    "This might take a while... Maybe go grab a coffee?",
+    "This might take a while... Perfect moment to stretch.",
+    "This might take a while... Please resist the urge to stare directly at the progress bar.",
+    "This might take a while... The Boolean gods are being consulted.",
+    "This might take a while... Fun fact: in qcaERT, multi-value support is currently a logical remainder.",
+    "This might take a while... The minimization elves are hard at work.",
+    "This might take a while... The truth is out there... in a table, apparently.",
+    "This might take a while... Maybe hydrate before the next robustness check.",
     "This might take a while... Santa only brings presents to good counterfactuals.",
-    "This might take a while... causal complexity refuses to be rushed.",
-    "This might take a while... please enjoy this brief intermission of set-theoretic suspense.",
-    "This might take a while... the remainders are a bit illogical today.",
-    "This might take a while... another day, another battle with limited diversity.",
-    "This might take a while... your computer is discovering causal complexity the hard way.",
-    "This might take a while... limited diversity has entered the chat.",
-    "This might take a while... 'less is more', said the parsimonious solution.",
-    "This might take a while... one of the remainders is having an identity crisis.",
-    "This might take a while... the truth table has some truths to work through.",
-    "This might take a while... 'am I not sufficient for you?' - said the necessary condition.",
-    "This might take a while... proportional reduction in impatience is not guaranteed.",
-    "This might take a while... inclusion and coverage are in a complicated relationship.",
-    "This might take a while... some contradictory configurations need to calm down first.",
-    "This might take a while... the process of logical minimization doesn't minimize anxiety.",
-    "This might take a while... equifinality, asymmetry and conjunctural causation walk into a bar...",
-    "This might take a while... insufficient but necessary conditions are unionizing.",
-    "This might take a while... the conditions are becoming jointly sufficient, one insecurity at a time."
+    "This might take a while... Causal complexity refuses to be rushed.",
+    "This might take a while... Please enjoy this brief intermission of set-theoretic suspense.",
+    "This might take a while... The remainders are a bit illogical today.",
+    "This might take a while... Another day, another battle with limited diversity.",
+    "This might take a while... Your computer is discovering causal complexity the hard way.",
+    "This might take a while... Limited diversity has entered the chat.",
+    "This might take a while... 'Less is more', said the parsimonious solution.",
+    "This might take a while... One of the remainders is having an identity crisis.",
+    "This might take a while... The truth table has some truths to work through.",
+    "This might take a while... 'Am I not sufficient for you?' - said the necessary condition.",
+    "This might take a while... Proportional reduction in impatience is not guaranteed.",
+    "This might take a while... Inclusion and coverage are in a complicated relationship.",
+    "This might take a while... Some contradictory configurations need to calm down first.",
+    "This might take a while... The process of logical minimization doesn't minimize anxiety.",
+    "This might take a while... Equifinality, asymmetry and conjunctural causation walk into a bar...",
+    "This might take a while... Insufficient but necessary conditions are unionizing to become jointly sufficient.",
+    "This might take a while... 'Realists', 'idealists' and the regularity theory of causation walk into a bar..."
   )
+}
+
+.qcaert_progress_message <- local({
+  counter <- 0
+  state <- 0
+  modulus <- 2147483647
+
+  hash_key <- function(key) {
+    hash <- 5381
+    for (code in utf8ToInt(enc2utf8(key))) {
+      hash <- (hash * 33 + code) %% modulus
+    }
+    hash
+  }
+
+  function() {
+    messages <- .qcaert_progress_messages()
+    if (length(messages) == 0L) {
+      return("")
+    }
+
+    counter <<- counter + 1
+    key <- paste(
+      sprintf("%.9f", as.numeric(Sys.time())),
+      Sys.getpid(),
+      format(counter, scientific = FALSE, trim = TRUE),
+      format(state, scientific = FALSE, trim = TRUE),
+      sep = ":"
+    )
+
+    state <<- (hash_key(key) * 48271) %% modulus
+    messages[[1L + as.integer(state %% length(messages))]]
+  }
+})
+
+.qcaert_is_interactive <- function() {
+  interactive()
 }
 
 .new_qcaert_progress <- function(total, progress = TRUE) {
@@ -74,8 +111,8 @@
     total <- 0L
   }
 
-  if (isTRUE(progress) && interactive() && is.finite(total) && total > 0L) {
-    cat(sample(.qcaert_progress_messages(), size = 1L), "\n")
+  if (isTRUE(progress) && .qcaert_is_interactive() && is.finite(total) && total > 0L) {
+    cat(.qcaert_progress_message(), "\n")
     pb <- utils::txtProgressBar(min = 0, max = total, style = 3)
   }
 
@@ -783,6 +820,21 @@
   ))
 }
 
+.cluster_display_configuration <- function(solution_type, configuration_key) {
+  solution_type <- as.character(solution_type)
+  configuration_key <- as.character(configuration_key)
+  prefix <- paste0(solution_type, ":")
+  strip_prefix <- !is.na(configuration_key) &
+    !is.na(solution_type) &
+    startsWith(configuration_key, prefix)
+
+  configuration_key[strip_prefix] <- substring(
+    configuration_key[strip_prefix],
+    nchar(prefix[strip_prefix]) + 1L
+  )
+  configuration_key
+}
+
 .make_cluster_results <- function(diagnostics, by_cluster, by_unit) {
   needed <- c(
     "solution_type",
@@ -801,6 +853,10 @@
 
   .require_result_columns(diagnostics, needed, "cluster-test")
   overview <- diagnostics[, needed, drop = FALSE]
+  overview$configuration_key <- .cluster_display_configuration(
+    solution_type = overview$solution_type,
+    configuration_key = overview$configuration_key
+  )
   overview$solution_type <- vapply(overview$solution_type, .compact_solution_type_names, character(1))
 
   names(overview) <- c(
@@ -830,8 +886,10 @@
 
       data.frame(
         solution_type = .compact_solution_type_names(x$solution_type),
-        configuration = x$configuration_key,
-        solution_expression = x$solution_expression,
+        configuration = .cluster_display_configuration(
+          solution_type = x$solution_type,
+          configuration_key = x$configuration_key
+        ),
         component = as.character(d$component),
         cluster_id = as.character(d$cluster_id),
         cluster_size = as.integer(d$cluster_size),
@@ -860,8 +918,10 @@
 
       data.frame(
         solution_type = .compact_solution_type_names(x$solution_type),
-        configuration = x$configuration_key,
-        solution_expression = x$solution_expression,
+        configuration = .cluster_display_configuration(
+          solution_type = x$solution_type,
+          configuration_key = x$configuration_key
+        ),
         component = as.character(d$component),
         unit_id = as.character(d$unit_id),
         n_clusters = as.integer(d$n_clusters),

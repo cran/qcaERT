@@ -4,8 +4,9 @@
 #' when the monitored QCA solution changes. Starting from a baseline
 #' `incl.cut`, the function searches downward and upward in fixed steps and
 #' records the last value that preserved the baseline solution, the first value
-#' that changed the solution or triggered an error, and the reason the search
-#' stopped in each direction.
+#' that was tested and changed the solution or triggered an error, and the
+#' reason the search stopped in each direction. An out-of-range proposal is
+#' not reported as a failing value because it is not analyzed.
 #'
 #' @param data A non-empty data frame object containing the outcome and
 #'   condition columns used in the QCA analysis.
@@ -17,8 +18,8 @@
 #'   This must be a single finite number in `[0, 1]`.
 #' @param step Positive numeric step size used to move `incl.cut` downward and
 #'   upward from the baseline value.
-#' @param max_steps Maximum number of stepwise moves to attempt in each
-#'   direction.
+#' @param max_steps Positive integer giving the maximum number of stepwise
+#'   moves to attempt in each direction.
 #' @param n.cut Frequency cutoff passed to [QCA::truthTable()].
 #' @param solution Solution type to monitor. Accepted values are `"all"`,
 #'   `"con"` or `"conservative"`, `"par"` or `"parsimonious"`, and `"int"` or
@@ -104,7 +105,8 @@
 #'
 #' A directional search stops when one of the following occurs:
 #' \itemize{
-#'   \item the next tested value falls outside `[0, 1]`,
+#'   \item the next proposed value falls outside `[0, 1]`, in which case it is
+#'   not tested and `first_failing` remains missing,
 #'   \item truth table construction fails,
 #'   \item exclusion recomputation fails,
 #'   \item minimization fails, or
@@ -214,11 +216,7 @@ incl.test <- function(
     stop("`step` must be a single finite number > 0.")
   }
 
-  if (!is.numeric(max_steps) || length(max_steps) != 1L || !is.finite(max_steps) ||
-      max_steps < 1) {
-    stop("`max_steps` must be a single integer >= 1.")
-  }
-  max_steps <- as.integer(max_steps)
+  max_steps <- .as_integerish_scalar(max_steps, "max_steps", min = 1L)
 
   n.cut <- .as_integerish_scalar(n.cut, "n.cut", min = 1L)
 

@@ -221,9 +221,9 @@ sol.chart <- function(
 
   caption <- NULL
   if (isTRUE(note)) {
-    caption <- paste(
+    caption <- paste0(
       "Filled circle = presence of condition; open circle = absence of condition; empty cell = irrelevant condition.",
-      "Black = conservative/complex; orange = intermediate; blue = parsimonious."
+      "\nBlack = conservative/complex; orange = intermediate; blue = parsimonious."
     )
   }
 
@@ -506,10 +506,7 @@ sol.chart <- function(
 }
 
 .sol_chart_digits <- function(digits) {
-  if (!is.numeric(digits) || length(digits) != 1L || !is.finite(digits) || digits < 0) {
-    stop("`digits` must be a single non-negative integer.", call. = FALSE)
-  }
-  as.integer(digits)
+  .as_integerish_scalar(digits, "digits", min = 0L)
 }
 
 .sol_chart_select_model <- function(df, model) {
@@ -551,10 +548,21 @@ sol.chart <- function(
   out$solution_type <- vapply(out$Solution, .sol_chart_normalize_solution_type, character(1))
   out$intermediate_branch <- .sol_chart_clean_text(out$Intermediate_CnPn)
   out$prime_implicant <- trimws(as.character(out$Prime_Implicants))
+  .sol_chart_reject_multivalue_qca(out$prime_implicant)
   out$term_id <- seq_len(nrow(out))
   out$states <- lapply(out$prime_implicant, .sol_chart_parse_term)
   out$n_literals <- vapply(out$states, length, integer(1))
   out
+}
+
+.sol_chart_reject_multivalue_qca <- function(prime_implicants) {
+  prime_implicants <- as.character(prime_implicants)
+  prime_implicants <- prime_implicants[!is.na(prime_implicants)]
+  if (any(grepl("\\[|\\]", prime_implicants))) {
+    stop("`sol.chart()` does not currently support multi-value QCA.", call. = FALSE)
+  }
+
+  invisible(TRUE)
 }
 
 .sol_chart_clean_text <- function(x) {
@@ -866,7 +874,7 @@ sol.chart <- function(
   if (length(solution_types) == 1L) {
     return(stats::setNames(0, solution_types))
   }
-  stats::setNames(seq(-0.16, 0.16, length.out = length(solution_types)), solution_types)
+  stats::setNames(seq(-0.24, 0.24, length.out = length(solution_types)), solution_types)
 }
 
 .sol_chart_state_points <- function(df, aligned_implicants, conditions, structure, offsets) {

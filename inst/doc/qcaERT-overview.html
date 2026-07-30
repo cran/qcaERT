@@ -672,30 +672,31 @@ theories.</p>
 <div id="test-clusters" class="section level2">
 <h2>Test clusters</h2>
 <p><code>cluster.test()</code> starts from an existing truth table and
-compares selected configurations across groups.</p>
+evaluates selected solution formulas and their prime implicants across
+groups.</p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>cluster_data <span class="ot">&lt;-</span> dat</span>
 <span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>cluster_data<span class="sc">$</span>region <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(<span class="fu">seq_len</span>(<span class="fu">nrow</span>(cluster_data)) <span class="sc">%%</span> <span class="dv">2</span> <span class="sc">==</span> <span class="dv">0</span>, <span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>)</span>
-<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>cluster_data<span class="sc">$</span>unit <span class="ot">&lt;-</span> <span class="fu">rownames</span>(cluster_data)</span>
-<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a></span>
-<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>cluster_out <span class="ot">&lt;-</span> <span class="fu">cluster.test</span>(</span>
-<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>  <span class="at">data =</span> cluster_data,</span>
-<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a>  <span class="at">tt =</span> tt,</span>
-<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a>  <span class="at">cluster_id =</span> <span class="st">&quot;region&quot;</span>,</span>
-<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a>  <span class="at">unit_id =</span> <span class="st">&quot;unit&quot;</span>,</span>
-<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a>  <span class="at">solution =</span> <span class="st">&quot;all&quot;</span>,</span>
-<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a>  <span class="at">dir.exp =</span> dir_exp,</span>
-<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a>  <span class="at">progress =</span> <span class="cn">TRUE</span></span>
-<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a>)</span>
-<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a></span>
-<span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a>cluster_out</span>
-<span id="cb8-16"><a href="#cb8-16" tabindex="-1"></a><span class="fu">as.data.frame</span>(cluster_out)</span>
-<span id="cb8-17"><a href="#cb8-17" tabindex="-1"></a>cluster_out<span class="sc">$</span>results<span class="sc">$</span>clusters</span>
-<span id="cb8-18"><a href="#cb8-18" tabindex="-1"></a>cluster_out<span class="sc">$</span>results<span class="sc">$</span>units</span></code></pre></div>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>cluster_out <span class="ot">&lt;-</span> <span class="fu">cluster.test</span>(</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>  <span class="at">data =</span> cluster_data,</span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>  <span class="at">tt =</span> tt,</span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a>  <span class="at">cluster_id =</span> <span class="st">&quot;region&quot;</span>,</span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a>  <span class="at">solution =</span> <span class="st">&quot;all&quot;</span>,</span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a>  <span class="at">dir.exp =</span> dir_exp,</span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a>  <span class="at">progress =</span> <span class="cn">TRUE</span></span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a>)</span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a></span>
+<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a>cluster_out</span>
+<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a><span class="fu">as.data.frame</span>(cluster_out)</span>
+<span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a>cluster_out<span class="sc">$</span>results<span class="sc">$</span>clusters</span></code></pre></div>
 <p><code>cluster.test()</code> is one of the structured-result
 exceptions in the package: <code>results</code> is a list with
 <code>overview</code>, <code>clusters</code>, and <code>units</code>.
-The other structured-result exception is <code>theory.test()</code>,
-whose <code>results</code> component contains <code>models</code>,
+The <code>units</code> table is used only when <code>unit_id</code>
+identifies units observed in more than one cluster; this cross-sectional
+example requests only the cluster comparison. The other
+structured-result exception is <code>theory.test()</code>, whose
+<code>results</code> component contains <code>models</code>,
 <code>solutions</code>, and <code>pairwise</code>.</p>
 </div>
 <div id="plot-selected-results" class="section level2">

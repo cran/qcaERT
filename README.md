@@ -1,20 +1,8 @@
 # qcaERT
 
-qcaERT provides enhanced robustness tests for Qualitative Comparative Analysis
-(QCA). It is designed for the moment after calibration, truth table
-construction, and minimization, when the question becomes:
+qcaERT provides enhanced robustness tests for Qualitative Comparative Analysis (QCA). It is designed for the stage after calibration, truth table construction, and minimization, once the analyst needs to assess how much a QCA solution depends on thresholds, cutoffs, cases, samples, or grouping structures.
 
-> How much does this QCA solution depend on my thresholds, cutoffs, cases,
-> sample, or grouping structure?
-
-The package is built as a family of sibling tools. They share common argument
-conventions, returned-object structure, print behavior, and data-frame
-coercion.
-
-The strongest coverage is the `QCA` package workflow built around
-`QCA::calibrate()`, `QCA::truthTable()`, `QCA::minimize()`, and
-`QCA::findRows()`, especially crisp-set and fuzzy-set analyses. qcaERT is not
-intended to cover every possible QCA variant.
+Building on the workflow supported by the [QCA package](https://CRAN.R-project.org/package=QCA) (Dusa, 2019), qcaERT treats robustness evaluation as an auditable process through a series of comprehensive diagnostics.
 
 ## What qcaERT helps with
 
@@ -38,25 +26,31 @@ Inside R, the same map is available with:
 
 ## Installation
 
-qcaERT is currently in development. From a local source checkout, install it
-with:
+qcaERT can be installed directly from CRAN:
 
 ```r
-install.packages("devtools")
-devtools::install()
+install.packages("qcaERT")
 ```
 
-Then load it normally:
+For the latest version, install from GitHub with:
 
 ```r
-library(qcaERT)
-library(QCA)
+install.packages("remotes")
+remotes::install_github("marisguia/qcaERT")
 ```
 
-Plotting is optional and uses `ggplot2`:
+## Citation
+
+To cite qcaERT in publications, use:
+
+Marisguia, B. A. H. (2026). qcaERT: Enhanced Robustness Tests for Qualitative
+Comparative Analysis. R package version 0.1.2.
+https://CRAN.R-project.org/package=qcaERT. doi:10.32614/CRAN.package.qcaERT.
+
+Inside R, citation information is available with:
 
 ```r
-install.packages("ggplot2")
+citation(package = "qcaERT")
 ```
 
 ## A compact LR workflow
@@ -304,6 +298,11 @@ See:
 
 ## Learn more
 
+For comprehensive guidance, worked examples, and interpretation of qcaERT
+diagnostics, read Marisguia (2026), [*A Guide to qcaERT: Robustness Diagnostics
+in QCA*](https://marisguia.github.io/qcaERT/). The citable Version 1.0 is
+[archived on Zenodo](https://doi.org/10.5281/zenodo.21685193).
+
 ```r
 ?qcaERT
 ?qcaERT_tests
@@ -318,4 +317,4 @@ citation(package = "qcaERT")
 
 ## Status
 
-qcaERT is release-ready.
+qcaERT is available from CRAN: https://CRAN.R-project.org/package=qcaERT

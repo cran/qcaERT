@@ -413,11 +413,15 @@ object also stores the draw-level run details and aggregate scores.</p>
 <span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>altset_out<span class="sc">$</span>diagnostics</span>
 <span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>altset_out<span class="sc">$</span>by_draw</span>
 <span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>altset_out<span class="sc">$</span>summary</span></code></pre></div>
-<p>The clean table is for scanning. The summary component is for
-stability scores across all draws. When calibration is part of the
-sampled draw, <code>changed_sets</code> names the perturbed calibrated
-sets and <code>changed_roles</code> records whether those sets were
-conditions, the outcome, or both.</p>
+<p>The clean table is for scanning. In it, <code>n_fit_deltas = 0</code>
+means that fit was compared and no difference exceeded
+<code>fit_tol</code>; <code>n_fit_deltas = NA</code> means that no
+like-for-like fit comparison was available. The printed summary
+separates attempted draws, formula-comparable draws, and fit-comparable
+draws so each preservation rate retains its denominator. When
+calibration is part of the sampled draw, <code>changed_sets</code> names
+the perturbed calibrated sets and <code>changed_roles</code> records
+whether those sets were conditions, the outcome, or both.</p>
 </div>
 <div id="cluster-tests" class="section level2">
 <h2>Cluster tests</h2>

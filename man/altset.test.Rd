@@ -49,7 +49,9 @@ altset.test(
 condition columns, and the raw outcome column when \code{test.outcome = TRUE}.}
 
 \item{calib.data}{A data frame object containing the calibrated outcome
-and calibrated condition columns used for the baseline analysis.}
+and calibrated condition columns used for the baseline analysis. For every
+tested condition or outcome, the stored memberships must match those
+reconstructed from \code{raw.data} and \code{calib_spec}.}
 
 \item{outcome}{Name of the outcome column in \code{calib.data}. This must be a
 single non-empty character string.}
@@ -61,7 +63,8 @@ single non-empty character string.}
 condition, plus one for the outcome when \code{test.outcome = TRUE}. Each entry
 must contain \code{raw}, \code{type}, and \code{thresholds}, may contain \code{method}, and may
 contain \code{calibrate}, a named list of additional \code{\link[QCA:calibrate]{QCA::calibrate()}}
-arguments for that set.}
+arguments for that set. The entries for tested sets define the reference
+calibrations checked against \code{calib.data}.}
 
 \item{test.conditions}{Subset of \code{conditions} to perturb when generating
 random alternative calibration draws. May be \code{NULL} only when
@@ -98,16 +101,17 @@ each set's threshold spacing.}
 \item{unit_step_divisor}{Positive number used to compute \code{unit_step}
 automatically when \code{unit_step = NULL}. The default is \code{10}.}
 
-\item{calib_max_steps}{Maximum number of threshold moves away from the
-baseline used when building alternative calibration candidates.}
+\item{calib_max_steps}{Positive integer giving the maximum number of
+threshold moves away from the baseline used when building alternative
+calibration candidates.}
 
 \item{incl.cut}{Baseline inclusion cutoff passed to \code{\link[QCA:truthTable]{QCA::truthTable()}}.}
 
 \item{incl_step}{Positive step size used to build the candidate grid of
 inclusion-cutoff values around \code{incl.cut}.}
 
-\item{incl_max_steps}{Maximum number of stepwise moves away from the
-baseline \code{incl.cut} used to build the candidate grid.}
+\item{incl_max_steps}{Positive integer giving the maximum number of stepwise
+moves away from the baseline \code{incl.cut} used to build the candidate grid.}
 
 \item{n.cut}{Baseline truth table frequency cutoff passed to
 \code{\link[QCA:truthTable]{QCA::truthTable()}}.}
@@ -115,8 +119,8 @@ baseline \code{incl.cut} used to build the candidate grid.}
 \item{ncut_step}{Positive integer step size used to build the candidate grid
 of frequency-cutoff values around \code{n.cut}.}
 
-\item{ncut_max_steps}{Maximum number of stepwise moves away from the
-baseline \code{n.cut} used to build the candidate grid.}
+\item{ncut_max_steps}{Positive integer giving the maximum number of stepwise
+moves away from the baseline \code{n.cut} used to build the candidate grid.}
 
 \item{dir.exp}{Directional expectations used when the monitored solution is
 intermediate.}
@@ -136,16 +140,19 @@ when \code{exclude_mode = "recompute"}.}
 \item{exclude_static}{Already computed exclusion object reused when
 \code{exclude_mode = "static"}.}
 
-\item{n_draws}{Number of random alternative draws to run.}
+\item{n_draws}{Positive integer giving the number of random alternative
+draws to run.}
 
 \item{fit_tol}{Non-negative tolerance used when deciding whether fit values
 changed.}
 
-\item{seed}{Optional integer seed passed to \code{\link[=set.seed]{set.seed()}} before generating
-the random draws.}
+\item{seed}{Optional finite integer seed passed to \code{\link[=set.seed]{set.seed()}} before
+generating the random draws.}
 
 \item{progress}{Logical; if \code{TRUE} and the session is interactive, show a
-text progress bar.}
+varying cosmetic message and a text progress bar. The display uses
+package-private cosmetic state and does not consume the random-number
+stream controlled by \code{seed}.}
 
 \item{verbose}{Logical; if \code{TRUE}, print a completion message after each
 draw.}
@@ -180,7 +187,9 @@ information, and error information when a draw fails.}
 \item{\code{results}}{A compact data frame with the columns
 \code{draw}, \code{incl.cut}, \code{n.cut}, \code{status}, \code{n_changed_sets},
 \code{changed_sets}, \code{changed_roles}, \code{solution_change}, \code{fit_changed_types},
-\code{n_fit_deltas}, and \code{max_abs_fit_delta}.}
+\code{n_fit_deltas}, and \code{max_abs_fit_delta}. \code{n_fit_deltas} is \code{NA} when no
+fit comparison was available and is zero when fit was compared but no
+difference exceeded \code{fit_tol}.}
 \item{\code{by_draw}}{A named list with one entry per draw. Each entry stores
 the full run result, solution-comparison information, fit-comparison
 information, and draw-level fit details.}
@@ -188,9 +197,10 @@ information, and draw-level fit details.}
 the result object.}
 }
 
-\code{print.altset_test()} prints a concise summary, the \code{results} table, and
-solution-type-specific match-rate tables. \code{as.data.frame.altset_test()} returns
-the \code{results} table.
+\code{print.altset_test()} prints a concise summary, the \code{results} table, draw
+availability counts, and solution-type-specific formula- and fit-preservation
+tables with their comparison denominators. \code{as.data.frame.altset_test()}
+returns the \code{results} table.
 }
 \description{
 Repeatedly generates alternative analyses by jointly varying calibration
@@ -205,6 +215,19 @@ solution.
 The function first runs a baseline analysis using \code{calib.data},
 \code{incl.cut}, and \code{n.cut}. It then generates \code{n_draws} random alternative
 draws.
+
+Rows in \code{raw.data} and \code{calib.data} are paired before recalibration.
+Informative row names must be unique and identical in the same order on both
+inputs. If both inputs use only default row names (\code{1}, ..., \code{n}), pairing
+is positional and the inputs must not be independently reordered.
+
+Before the baseline analysis is run, the function reconstructs each tested
+condition or outcome from \code{raw.data} and \code{calib_spec} and verifies that the
+resulting memberships match the corresponding column in \code{calib.data}.
+A mismatch stops the test because the alternative calibrations would
+otherwise be centered on a different reference calibration. Conditions not
+selected for perturbation retain their stored memberships in \code{calib.data}
+and are not included in this equality check.
 
 Each draw samples:
 \itemize{
@@ -221,6 +244,11 @@ set's \code{unit_step}.
 The function rejects a sampled draw if it is identical to the baseline on
 all three dimensions and resamples until it gets a non-baseline draw or
 reaches the internal retry limit.
+
+Progress display is deliberately isolated from analytical randomness.
+Consequently, a fixed \code{seed} produces the same alternative draws and result
+object whether \code{progress} is \code{TRUE} or \code{FALSE}; only the interactive console
+display differs.
 
 The shared solution-control, exclusion, calibration-specification, and
 returned-object conventions are described in \code{?qcaERT_conventions}.

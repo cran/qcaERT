@@ -640,6 +640,13 @@ alternative analysis settings?</p>
 intentional: the meaning of <code>conditions</code>,
 <code>test.conditions</code>, and <code>test.outcome</code> should not
 change from one sibling function to another.</p>
+<p>Before sampling, <code>altset.test()</code> reconstructs every tested
+condition or outcome from <code>raw.data</code> and
+<code>calib_spec</code> and checks that those memberships match
+<code>calib.data</code>. A mismatch stops the test rather than comparing
+alternatives centered on one calibration with a baseline built from
+another. Conditions that are not selected for perturbation retain their
+stored memberships.</p>
 <div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>altset_outcome <span class="ot">&lt;-</span> <span class="fu">altset.test</span>(</span>
 <span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>  <span class="at">raw.data =</span> LR,</span>
 <span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>  <span class="at">calib.data =</span> dat,</span>

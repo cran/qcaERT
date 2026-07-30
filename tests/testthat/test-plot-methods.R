@@ -3,7 +3,7 @@ test_that("incl_test plot methods return ggplot objects", {
   skip_if_not_installed("ggplot2")
 
   fixture <- qcaert_fixture_direct6()
-  out <- suppressWarnings(incl.test(
+  out <- qcaert_expect_no_warning(incl.test(
     data = fixture$calib,
     outcome = fixture$outcome,
     conditions = fixture$conditions,
@@ -40,12 +40,54 @@ test_that("incl_test plot methods return ggplot objects", {
   )
 })
 
+test_that("incl_test trace plots distinguish evaluated failures from search boundaries", {
+  skip_if_not_installed("ggplot2")
+
+  trace <- data.frame(
+    step = 1:4,
+    incl.cut = c(0.89, 0.88, 0.87, 0.86),
+    changed = c(FALSE, FALSE, FALSE, TRUE),
+    status = "ok",
+    change_kind = c(NA_character_, NA_character_, NA_character_, "formula_changed")
+  )
+  diagnostics <- data.frame(
+    direction = "lower",
+    solution = "conservative",
+    monitored_solutions = "conservative",
+    i_mode = NA_character_,
+    incl.cut_start = 0.9,
+    incl.cut_last_safe = 0.87,
+    incl.cut_first_failing = 0.86,
+    stop_reason = "solution_change",
+    changed_types = "CON",
+    stringsAsFactors = FALSE
+  )
+  out <- structure(
+    list(
+      diagnostics = diagnostics,
+      by_direction = list(lower = list(trace = trace))
+    ),
+    class = "incl_test"
+  )
+
+  changed_plot <- plot(out, type = "trace", direction = "lower")
+  expect_equal(changed_plot$layers[[1L]]$data$step, 1:4)
+  expect_length(changed_plot$layers, 4L)
+
+  out$diagnostics$incl.cut_first_failing <- NA_real_
+  out$diagnostics$stop_reason <- "search_boundary_lower"
+  out$by_direction$lower$trace <- trace[1:3, , drop = FALSE]
+  boundary_plot <- plot(out, type = "trace", direction = "lower")
+  expect_equal(boundary_plot$layers[[1L]]$data$step, 1:3)
+  expect_length(boundary_plot$layers, 3L)
+})
+
 test_that("calib_test plot methods return ggplot objects for direct-six anchors", {
   skip_if_not_installed("QCA")
   skip_if_not_installed("ggplot2")
 
   fixture <- qcaert_fixture_direct6()
-  out <- suppressWarnings(calib.test(
+  out <- qcaert_expect_no_warning(calib.test(
     raw.data = fixture$raw,
     calib.data = fixture$calib,
     outcome = fixture$outcome,
@@ -79,12 +121,62 @@ test_that("calib_test plot methods return ggplot objects for direct-six anchors"
   )
 })
 
+test_that("calib_test trace plots do not duplicate an evaluated failing threshold", {
+  skip_if_not_installed("ggplot2")
+
+  trace <- data.frame(
+    step = 1:4,
+    value = c(52.68, 52.26, 51.84, 51.42),
+    changed = c(FALSE, FALSE, FALSE, TRUE),
+    status = "ok",
+    change_kind = c(NA_character_, NA_character_, NA_character_, "formula_changed")
+  )
+  diagnostics <- data.frame(
+    set = "BLEN",
+    role = "condition",
+    raw = "BLEN",
+    type = "f",
+    method = "direct",
+    anchor = "I",
+    direction = "lower",
+    solution = "conservative",
+    monitored_solutions = "conservative",
+    start_value = 53.1,
+    last_safe_value = 51.84,
+    failing_value = 51.42,
+    number_of_steps = 3L,
+    total_delta_units = -1.26,
+    delta_as_pct_of_raw_range = 4.58,
+    stop_reason = "solution_change",
+    changed_types = "CON"
+  )
+  out <- structure(
+    list(
+      diagnostics = diagnostics,
+      by_set = list(BLEN = list(steps = list(I_lower = list(trace = trace))))
+    ),
+    class = "calib_test"
+  )
+
+  changed_plot <- plot(out, type = "trace", set = "BLEN", anchor = "I", direction = "lower")
+  expect_equal(changed_plot$layers[[1L]]$data$step, 1:4)
+  expect_length(changed_plot$layers, 4L)
+
+  out$diagnostics$stop_reason <- "feasibility_boundary"
+  out$by_set$BLEN$steps$I_lower$trace <- trace[1:3, , drop = FALSE]
+  boundary_plot <- plot(out, type = "trace", set = "BLEN", anchor = "I", direction = "lower")
+  expect_equal(boundary_plot$layers[[1L]]$data$step, 1:4)
+  expect_equal(boundary_plot$layers[[3L]]$data$step, 4L)
+})
+
 test_that("calib_test plot methods return ggplot objects for indirect anchors", {
   skip_if_not_installed("QCA")
   skip_if_not_installed("ggplot2")
 
   fixture <- qcaert_fixture_indirect()
-  out <- suppressWarnings(calib.test(
+  # QCA's indirect calibration warns on this tiny fixture; keep it explicit.
+  out <- NULL
+  expect_warning(out <- calib.test(
     raw.data = fixture$raw,
     calib.data = fixture$calib,
     outcome = fixture$outcome,
@@ -97,7 +189,7 @@ test_that("calib_test plot methods return ggplot objects for indirect anchors", 
     n.cut = 1,
     solution = "conservative",
     progress = FALSE
-  ))
+  ), "glm.fit: algorithm did not converge")
 
   expect_s3_class(plot(out), "ggplot")
   expect_s3_class(plot(out, type = "heatmap", cell = "anchor"), "ggplot")

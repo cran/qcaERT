@@ -226,13 +226,11 @@ knitr::opts_chunk$set(
 ## ----clusters-----------------------------------------------------------------
 # cluster_data <- dat
 # cluster_data$region <- ifelse(seq_len(nrow(cluster_data)) %% 2 == 0, "A", "B")
-# cluster_data$unit <- rownames(cluster_data)
 # 
 # cluster_out <- cluster.test(
 #   data = cluster_data,
 #   tt = tt,
 #   cluster_id = "region",
-#   unit_id = "unit",
 #   solution = "all",
 #   dir.exp = dir_exp,
 #   progress = TRUE
@@ -241,7 +239,6 @@ knitr::opts_chunk$set(
 # cluster_out
 # as.data.frame(cluster_out)
 # cluster_out$results$clusters
-# cluster_out$results$units
 
 ## ----plots--------------------------------------------------------------------
 # plot(incl_out, solution_type = "conservative")
